@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Stat 330 Project – Our STAT 330 Project</title>
+<title>finalproject.qmd – Our STAT 330 Project</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -75,6 +110,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -124,8 +188,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Stat 330 Project</h1>
-<p class="subtitle lead">BYU STAT 330 Group Project</p>
+<h1 class="title">finalproject.qmd</h1>
 </div>
 
 
@@ -153,21 +216,345 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="research-question" class="level2">
 <h2 class="anchored" data-anchor-id="research-question">Research Question</h2>
-<p>Can defensive statistics in football (interceptions, fumbles forced, yards against, etc.) predict total wins in a season?</p>
+<p>How well do a team’s defensive statistics predict how many games it wins in a season? People often say that “defense wins championships,” and this question tests that idea with data. Our audience is football fans and analysts who want to know which defensive stats are most tied to winning.</p>
 </section>
-<section id="data-source" class="level2">
-<h2 class="anchored" data-anchor-id="data-source">Data Source</h2>
-<p>We are using NFL data from the SCORE Sports Data Repository. We are also using data from R studio in the “nflreadr” package. Link to SCORE website: (<a href="https://data.scorenetwork.org/football/nfl-team-statistics.html" class="uri">https://data.scorenetwork.org/football/nfl-team-statistics.html</a>)</p>
+<section id="packages-and-data" class="level2">
+<h2 class="anchored" data-anchor-id="packages-and-data">Packages and Data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#load packages</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(nflreadr)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bestglm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: leaps</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: Matrix
+
+Attaching package: 'Matrix'
+
+The following objects are masked from 'package:tidyr':
+
+    expand, pack, unpack
+
+Loaded glmnet 5.2</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(corrplot)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>corrplot 0.95 loaded</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lme4)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: carData
+Registered S3 method overwritten by 'car':
+  method           from
+  na.action.merMod lme4
+
+Attaching package: 'car'
+
+The following object is masked from 'package:dplyr':
+
+    recode
+
+The following object is masked from 'package:purrr':
+
+    some</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#data</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">#read in data that includes the wins and losses from online</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>nfl_data_original <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://data.scorenetwork.org/data/nfl-team-statistics.csv"</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Rows: 765 Columns: 56
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (1): team
+dbl (55): season, offense_completion_percentage, offense_total_yards_gained_...
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#filter to just get the things we may be interested in</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>nfl_dat <span class="ot">&lt;-</span> nfl_data_original <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(season <span class="sc">%in%</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2022</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(season, team, wins, losses, ties, score_differential, defense_total_yards_gained_pass, defense_total_yards_gained_run)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>team_stats <span class="ot">&lt;-</span> <span class="fu">load_team_stats</span>(<span class="at">seasons =</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2022</span>, <span class="at">summary_level =</span> <span class="st">"reg"</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co">#combine the data using a left_join() (everything already matched perfectly)</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>nfl_combined <span class="ot">&lt;-</span> nfl_dat <span class="sc">|&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(team_stats, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"team"</span>, <span class="st">"season"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(season, team, wins, losses, ties, score_differential, passing_yards, rushing_yards, def_tackles_for_loss, def_fumbles_forced, def_sacks, def_interceptions, def_interception_yards, def_pass_defended, def_tds, def_qb_hits, defense_total_yards_gained_pass, defense_total_yards_gained_run) <span class="sc">|&gt;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">yards_against =</span> defense_total_yards_gained_pass <span class="sc">+</span> defense_total_yards_gained_run) <span class="sc">|&gt;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>defense_total_yards_gained_pass, <span class="sc">-</span>defense_total_yards_gained_run)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="co">#simple dataset</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>nfl_stats <span class="ot">&lt;-</span> nfl_combined <span class="sc">|&gt;</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>season, <span class="sc">-</span>team, <span class="sc">-</span>losses, <span class="sc">-</span>ties, <span class="sc">-</span>score_differential, <span class="sc">-</span>passing_yards, <span class="sc">-</span>rushing_yards) <span class="sc">|&gt;</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>wins, wins)</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>nfl_stats <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(nfl_stats)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Our data cover every NFL team from the 2000 to 2022 regular seasons, about 730 team-seasons. Each row is one team in one season. Wins and yards allowed come from the SCORE Sports Data Repository’s NFL team statistics file. Sacks, QB hits, interceptions, passes defended, and forced fumbles come from the nflreadr R package. We joined the two sources by team and season. The response is regular-season wins.</p>
 </section>
-<section id="project-pages" class="level2">
-<h2 class="anchored" data-anchor-id="project-pages">Project Pages</h2>
-<p>Here are the difference sections of our project so far:</p>
-<ul>
-<li><a href="./proposal_template.html">Case Study</a></li>
-<li><a href="./AIUSE.html">AI Use and Verification</a></li>
-</ul>
-<hr>
-<p><em>Brigham Young University | STAT 330</em></p>
+<section id="advanced-element-one" class="level2">
+<h2 class="anchored" data-anchor-id="advanced-element-one">Advanced Element One</h2>
+<p>Our data set “nfl_stats” has many possible predictors. For our first advanced element, we will use selection and shrinkage methods to determine a few models that fit our data well. We will then use Cross-Validation to compare our models and select the best one.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">319</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">#making the model that has all of the predictors in "nfl_stats"</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>nfl_full <span class="ot">&lt;-</span> <span class="fu">lm</span>(wins <span class="sc">~</span> ., <span class="at">data =</span> nfl_stats)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">#doing BIC with best subsets</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>best_subsets_bic <span class="ot">&lt;-</span> <span class="fu">bestglm</span>(nfl_stats, <span class="at">IC =</span> <span class="st">"BIC"</span>, <span class="at">method =</span> <span class="st">"exhaustive"</span>, <span class="at">TopModels =</span> <span class="dv">5</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co">#doing AIC with best subsets</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>best_subsets_aic <span class="ot">&lt;-</span> <span class="fu">bestglm</span>(nfl_stats, <span class="at">IC =</span> <span class="st">"AIC"</span>, <span class="at">method =</span> <span class="st">"exhaustive"</span>, <span class="at">TopModels =</span> <span class="dv">5</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co">#after looking at the AIC and BIC models, I see that they are the same. Here is the model they both want</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>nfl_aic_bic <span class="ot">&lt;-</span> <span class="fu">lm</span>(wins <span class="sc">~</span> def_fumbles_forced <span class="sc">+</span> def_sacks <span class="sc">+</span> def_interceptions <span class="sc">+</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>                def_pass_defended <span class="sc">+</span> def_qb_hits <span class="sc">+</span> yards_against,</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>              <span class="at">data =</span> nfl_stats)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="co">#using LASSO as a shrinkage method</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(wins <span class="sc">~</span> ., <span class="at">data =</span> nfl_stats)[, <span class="sc">-</span><span class="dv">1</span>]  <span class="co"># predictors as a matrix, drop intercept</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> nfl_stats<span class="sc">$</span>wins</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>cv_fit <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(x, y, <span class="at">family =</span> <span class="st">"gaussian"</span>, <span class="at">alpha =</span> <span class="dv">1</span>)</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(cv_fit, <span class="at">s =</span> <span class="st">"lambda.min"</span>)</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a><span class="co">#creating a model without the predictors whose beta hats went to zero</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>nfl_lasso <span class="ot">&lt;-</span> <span class="fu">lm</span>(wins <span class="sc">~</span> def_fumbles_forced <span class="sc">+</span> def_sacks <span class="sc">+</span> def_interceptions <span class="sc">+</span> def_pass_defended <span class="sc">+</span> def_qb_hits <span class="sc">+</span> yards_against, <span class="at">data =</span> nfl_stats)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Now we are going to use Cross-Validation to test the models that our shrinkage methods have helped select. We will also test the original model with all of the predictors in our data set.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">#cross validation</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>rmse_mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, <span class="at">nrow =</span> B, <span class="at">ncol =</span> <span class="dv">3</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(rmse_mat) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"nfl_full"</span>, <span class="st">"nfl_aic_bic"</span>, <span class="st">"nfl_lasso"</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(nfl_stats)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">3932</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (b <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>B) {</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  test_idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="fu">floor</span>(<span class="fl">0.2</span> <span class="sc">*</span> n))</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  train_data <span class="ot">&lt;-</span> nfl_stats[<span class="sc">-</span>test_idx, ]</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  test_data <span class="ot">&lt;-</span> nfl_stats[test_idx, ]</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  fit1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">formula</span>(nfl_full), <span class="at">data =</span> train_data)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  fit2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">formula</span>(nfl_aic_bic), <span class="at">data =</span> train_data)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  fit3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">formula</span>(nfl_lasso), <span class="at">data =</span> train_data)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  rmse_mat[b, <span class="st">"nfl_full"</span>] <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((<span class="fu">predict</span>(fit1, test_data) <span class="sc">-</span> test_data<span class="sc">$</span>wins)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  rmse_mat[b, <span class="st">"nfl_aic_bic"</span>] <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((<span class="fu">predict</span>(fit2, test_data) <span class="sc">-</span> test_data<span class="sc">$</span>wins)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  rmse_mat[b, <span class="st">"nfl_lasso"</span>] <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((<span class="fu">predict</span>(fit3, test_data) <span class="sc">-</span> test_data<span class="sc">$</span>wins)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(rmse_mat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   nfl_full nfl_aic_bic   nfl_lasso 
+   2.461596    2.453294    2.453294 </code></pre>
+</div>
+</div>
+<p>Comparing the three cross-validated RMSEs, we can see that there is a tie between our AIC/BIC suggested model and our model we put together based on LASSO. We will move forward using the Lasso selected model.</p>
+</section>
+<section id="advanced-element-two---model-structure" class="level2">
+<h2 class="anchored" data-anchor-id="advanced-element-two---model-structure">Advanced Element Two - Model Structure</h2>
+<p>Now that we have determined a model with the predictors that we want to work with, we would like to test if there is an interaction between the predictors. Looking at our predictors, we think that defensive passes and interceptions could interact. Will test if adding an interaction term will improve our model. We will determine this by doing a partial F test. This well help us know if accounting for the interaction between in our model will help explain our response, wins, better.</p>
+<p>The null, <span class="math inline">\(H_0\)</span>, of our test is that the interaction coefficient of interceptions and passes defended is zero. The alternate, <span class="math inline">\(H_A\)</span>, is that the coefficient does not equal zero.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">#for our reduced model (our model without interaction coefficients), we will use the model we decided on after doing cross validation.</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>reduced_mod <span class="ot">&lt;-</span> nfl_lasso</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>full_mod <span class="ot">&lt;-</span> <span class="fu">lm</span>(wins <span class="sc">~</span> def_fumbles_forced <span class="sc">+</span> def_sacks <span class="sc">+</span> def_interceptions <span class="sc">*</span> def_pass_defended <span class="sc">+</span> def_qb_hits <span class="sc">+</span> yards_against, <span class="at">data =</span> nfl_stats)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">#carry out the test</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(reduced_mod, full_mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Variance Table
+
+Model 1: wins ~ def_fumbles_forced + def_sacks + def_interceptions + def_pass_defended + 
+    def_qb_hits + yards_against
+Model 2: wins ~ def_fumbles_forced + def_sacks + def_interceptions * def_pass_defended + 
+    def_qb_hits + yards_against
+  Res.Df    RSS Df Sum of Sq      F  Pr(&gt;F)  
+1    727 4342.1                              
+2    726 4310.1  1    32.006 5.3912 0.02051 *
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>With an F of 6.391 and a small p-value of 0.02, we can reject the our null hypothesis, <span class="math inline">\(H_0\)</span>, and conclude that the coefficient for the interaction between interceptions and passes defended is not equal to zero. This suggestions that the effect of interceptions on wins is slightly different depending on passes defended and that our model fit is slightly better with the interaction term than without.</p>
+</section>
+<section id="ai-supported-extension" class="level2">
+<h2 class="anchored" data-anchor-id="ai-supported-extension">AI-Supported Extension</h2>
+<p>Up to this point in our analysis we have relied solely on content taught in Stat 330. Here, we diverge by adding a concept that we learned from AI. In class lectures and assignments, we never ran a test to evaluate if the independence assumption is violated. The observations in our data set include each NFL football team many times—because the data cover NFL seasons 2000-2022. To dive deeper into this problem, AI suggestion we use a <strong>“Linear Mixed-Effects Model.”</strong></p>
+<p>The Linear Mixed-Effects Model will give a random intercept for each team. These random selections will be taken from a normal distribution. This model will mitigate the risk of non-independence between our observations.</p>
+<p>First, we will put together the mixed-effects model. After evaluating some of the implications, we will check how relevant this independence concern actually is.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>nfl_stats2 <span class="ot">&lt;-</span> nfl_combined <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>season, <span class="sc">-</span>losses, <span class="sc">-</span>ties, <span class="sc">-</span>score_differential, <span class="sc">-</span>passing_yards, <span class="sc">-</span>rushing_yards) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>wins, wins)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>nfl_stats2 <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(nfl_stats2)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>mixed_mod <span class="ot">&lt;-</span> <span class="fu">lmer</span>(wins <span class="sc">~</span> def_fumbles_forced <span class="sc">+</span> def_sacks <span class="sc">+</span> def_interceptions <span class="sc">*</span> def_pass_defended <span class="sc">+</span> def_qb_hits <span class="sc">+</span> yards_against <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> team), <span class="at">data =</span> nfl_stats2)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mixed_mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: 
+wins ~ def_fumbles_forced + def_sacks + def_interceptions * def_pass_defended +  
+    def_qb_hits + yards_against + (1 | team)
+   Data: nfl_stats2
+
+REML criterion at convergence: 3386.9
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-3.2190 -0.6564 -0.0420  0.6890  2.7541 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ team     (Intercept) 0.8836   0.940   
+ Residual             5.0894   2.256   
+Number of obs: 734, groups:  team, 32
+
+Fixed effects:
+                                      Estimate Std. Error t value
+(Intercept)                          2.2620194  1.8004405   1.256
+def_fumbles_forced                   0.0738615  0.0206045   3.585
+def_sacks                            0.0522750  0.0126762   4.124
+def_interceptions                    0.3085745  0.0817525   3.774
+def_pass_defended                    0.0738794  0.0170877   4.324
+def_qb_hits                          0.0211001  0.0029232   7.218
+yards_against                       -0.0011809  0.0001873  -6.306
+def_interceptions:def_pass_defended -0.0020766  0.0010039  -2.069
+
+Correlation of Fixed Effects:
+            (Intr) df_fm_ df_sck df_ntr df_ps_ df_qb_ yrds_g
+df_fmbls_fr -0.095                                          
+def_sacks   -0.363 -0.228                                   
+df_ntrcptns -0.633 -0.064  0.051                            
+df_pss_dfnd -0.686 -0.096 -0.009  0.788                     
+def_qb_hits  0.126  0.229 -0.453 -0.022  0.012              
+yards_agnst -0.686  0.057  0.349  0.031  0.050 -0.300       
+df_ntrcp:__  0.639  0.060 -0.052 -0.965 -0.884  0.034 -0.004</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>vc <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">VarCorr</span>(mixed_mod))  </span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>sigma2_team  <span class="ot">&lt;-</span> vc<span class="sc">$</span>vcov[vc<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">"team"</span>]</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>sigma2_resid <span class="ot">&lt;-</span> vc<span class="sc">$</span>vcov[vc<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">"Residual"</span>]</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>icc <span class="ot">&lt;-</span> sigma2_team <span class="sc">/</span> (sigma2_team <span class="sc">+</span> sigma2_resid)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>icc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.147926</code></pre>
+</div>
+</div>
+<p>After putting the model together, we were able to compute the ICC. The ICC stands for intraclass coefficient and it measures how strongly observations in the same group resemble each other. Our ICC is 0.1479. This means that about 15% of the leftover variation in wins (after accounting for the defensive stats) is stable differences between teams. The other 85% is within team variation the model doesn’t explain.</p>
+<p><strong>First check: Comparison</strong> — The ICC of about 0.15 means there is some dependence among seasons of the same team. To see if this matters in practice, we compare the beta hats and standard errors of our new mixed model with our original model.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">#compare beta hats of the old and new model</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">lm_est =</span> <span class="fu">coef</span>(full_mod), <span class="at">lmer_est =</span> <span class="fu">fixef</span>(mixed_mod),</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">lm_se  =</span> <span class="fu">summary</span>(full_mod)<span class="sc">$</span>coef[, <span class="dv">2</span>],</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">lmer_se =</span> <span class="fu">summary</span>(mixed_mod)<span class="sc">$</span>coef[, <span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                                          lm_est     lmer_est       lm_se
+(Intercept)                          1.390641419  2.262019438 1.858469207
+def_fumbles_forced                   0.071944368  0.073861451 0.021473536
+def_sacks                            0.065074660  0.052275028 0.013233550
+def_interceptions                    0.356921053  0.308574542 0.086111951
+def_pass_defended                    0.073556550  0.073879450 0.017901893
+def_qb_hits                          0.019709715  0.021100139 0.003111763
+yards_against                       -0.001131213 -0.001180944 0.000193678
+def_interceptions:def_pass_defended -0.002461274 -0.002076638 0.001060032
+                                         lmer_se
+(Intercept)                         1.8004405496
+def_fumbles_forced                  0.0206045350
+def_sacks                           0.0126762201
+def_interceptions                   0.0817525309
+def_pass_defended                   0.0170877216
+def_qb_hits                         0.0029232452
+yards_against                       0.0001872708
+def_interceptions:def_pass_defended 0.0010038670</code></pre>
+</div>
+</div>
+<p>The beta hats and standard errors of the two models are pretty different. Not hugely, but noticably. If our observations were truley independent, we would expect the mixed-model coefficients to be close to our normal model coefficients. To further investigate how helpful our linear mixed effects model could be, we will perform a second check.</p>
+<p><strong>2nd check</strong> — For our second check we will plot the residuals from our original model grouped by team. If the independence assumption holds, all the boxplots of the residuals for each team will center at about zero.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>nfl_stats2<span class="sc">$</span>res <span class="ot">&lt;-</span> <span class="fu">resid</span>(full_mod)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(res <span class="sc">~</span> team, <span class="at">data =</span> nfl_stats2, <span class="at">las =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Our plot above is not very encouraging. Many teams median sit well below or above zero. This supports our initial concern for independence. Because of this result, and the difference between the beta hats and standard errors between our normal model and or linear mixed effects model, we have reason to believe our data did have an independence problem. Therefore, we would recommend the linear mixed effects model over the normal model.</p>
+</section>
+<section id="verify-assumptions" class="level2">
+<h2 class="anchored" data-anchor-id="verify-assumptions">Verify Assumptions</h2>
+<p>Before coming to a conclusion, we addressed the LINE assumptions with our final model. With the help of the linear mixed effects modification, our model was able to sufficiently satisfy each of the four assumptions.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mixed_mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: 
+wins ~ def_fumbles_forced + def_sacks + def_interceptions * def_pass_defended +  
+    def_qb_hits + yards_against + (1 | team)
+   Data: nfl_stats2
+
+REML criterion at convergence: 3386.9
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-3.2190 -0.6564 -0.0420  0.6890  2.7541 
+
+Random effects:
+ Groups   Name        Variance Std.Dev.
+ team     (Intercept) 0.8836   0.940   
+ Residual             5.0894   2.256   
+Number of obs: 734, groups:  team, 32
+
+Fixed effects:
+                                      Estimate Std. Error t value
+(Intercept)                          2.2620194  1.8004405   1.256
+def_fumbles_forced                   0.0738615  0.0206045   3.585
+def_sacks                            0.0522750  0.0126762   4.124
+def_interceptions                    0.3085745  0.0817525   3.774
+def_pass_defended                    0.0738794  0.0170877   4.324
+def_qb_hits                          0.0211001  0.0029232   7.218
+yards_against                       -0.0011809  0.0001873  -6.306
+def_interceptions:def_pass_defended -0.0020766  0.0010039  -2.069
+
+Correlation of Fixed Effects:
+            (Intr) df_fm_ df_sck df_ntr df_ps_ df_qb_ yrds_g
+df_fmbls_fr -0.095                                          
+def_sacks   -0.363 -0.228                                   
+df_ntrcptns -0.633 -0.064  0.051                            
+df_pss_dfnd -0.686 -0.096 -0.009  0.788                     
+def_qb_hits  0.126  0.229 -0.453 -0.022  0.012              
+yards_agnst -0.686  0.057  0.349  0.031  0.050 -0.300       
+df_ntrcp:__  0.639  0.060 -0.052 -0.965 -0.884  0.034 -0.004</code></pre>
+</div>
+</div>
+<p>Defensive statistics do help predict wins. Best subsets and LASSO kept the same six predictors, and cross-validation showed this smaller model predicts as well as the full model. Interceptions and passes defended interact, so the value of an interception depends on how many passes a defense breaks up. Because seasons from the same team are related, we recommend the mixed-effects model.</p>
+<p>These results show association, not cause. Teams that lead often face more passes, which gives their defense more chances for sacks and interceptions. Our model also leaves out offense, treats relocated teams as different teams, and mixes 16-game and 17-game seasons.</p>
 
 
 </section>
