@@ -1,16 +1,9 @@
 ---
-title: "finalproject.qmd"
+title: "Does Defense Win Games"
 format: html
+authors: "Henry Sommer, Trevor Aragon, Scott Warner"
 editor: visual
 ---
-
-**Welcome to our STAT 330 group project**
-
-## Group Members
-
-- Henry Sommer
-- Trevor Aragon
-- Scott Warner
 
 ## Research Question
 
@@ -19,6 +12,7 @@ How well do a team's defensive statistics predict how many games it wins in a se
 ## Packages and Data
 
 ```{r}
+#| output: false
 #load packages
 library(tidyverse)
 library(dplyr)
@@ -61,7 +55,7 @@ Our data cover every NFL team from the 2000 to 2022 regular seasons, about 730 t
 
 ## Advanced Element One
 
-Our data set "nfl_stats" has many possible predictors. For our first advanced element, we will use selection and shrinkage methods to determine a few models that fit our data well. We will then use Cross-Validation to compare our models and select the best one.
+Our data set "nfl_stats" has many possible predictors. For our first advanced element, we will use selection and shrinkage methods on our baseline model "nfl_full" to determine a few models that fit our data well. We will then use Cross-Validation to compare our models and select the best one.
 
 ```{r}
 #| output: false
@@ -89,7 +83,7 @@ coef(cv_fit, s = "lambda.min")
 nfl_lasso <- lm(wins ~ def_fumbles_forced + def_sacks + def_interceptions + def_pass_defended + def_qb_hits + yards_against, data = nfl_stats)
 ```
 
-Now we are going to use Cross-Validation to test the models that our shrinkage methods have helped select. We will also test the original model with all of the predictors in our data set.
+Now we will use Cross-Validation to test the models that our shrinkage methods have helped select. We will also test the original model with all of the predictors in our data set.
 
 ```{r}
 #cross validation
@@ -116,11 +110,11 @@ for (b in 1:B) {
 colMeans(rmse_mat)
 ```
 
-Comparing the three cross-validated RMSEs, we can see that there is a tie between our AIC/BIC suggested model and our model we put together based on LASSO. We will move forward using the Lasso selected model.
+Comparing the three cross-validated RMSEs, we can see that there is a tie between our AIC/BIC suggested model and our model we put together based on LASSO of about 2.453. We will move forward using the LASSO selected model.
 
 ## Advanced Element Two - Model Structure
 
-Now that we have determined a model with the predictors that we want to work with, we would like to test if there is an interaction between the predictors. Looking at our predictors, we think that defensive passes and interceptions could interact. Will test if adding an interaction term will improve our model. We will determine this by doing a partial F test. This well help us know if accounting for the interaction between in our model will help explain our response, wins, better.
+Now that we have determined a model with the predictors that we want to work with, we would like to test if there is an interaction between the predictors. Looking at our predictors, we think that defensive passes and interceptions could interact. We will test if adding an interaction term will improves the model's fit by doing a partial F test.
 
 The null, $H_0$, of our test is that the interaction coefficient of interceptions and passes defended is zero. The alternate, $H_A$, is that the coefficient does not equal zero.
 
@@ -133,7 +127,7 @@ full_mod <- lm(wins ~ def_fumbles_forced + def_sacks + def_interceptions * def_p
 anova(reduced_mod, full_mod)
 ```
 
-With an F of 6.391 and a small p-value of 0.02, we can reject the our null hypothesis, $H_0$, and conclude that the coefficient for the interaction between interceptions and passes defended is not equal to zero. This suggestions that the effect of interceptions on wins is slightly different depending on passes defended and that our model fit is slightly better with the interaction term than without.
+With an F of 6.391 and a small p-value of 0.02, we can reject the our null hypothesis, $H_0$, and conclude that the coefficient for the interaction between interceptions and passes defended is not equal to zero. This suggestions that the effect of interceptions on wins is slightly different depending on passes defended.
 
 ## AI-Supported Extension
 
@@ -149,8 +143,7 @@ nfl_stats2 <- nfl_combined |>
   select(-wins, wins)
 nfl_stats2 <- as.data.frame(nfl_stats2)
 mixed_mod <- lmer(wins ~ def_fumbles_forced + def_sacks + def_interceptions * def_pass_defended + def_qb_hits + yards_against + (1 | team), data = nfl_stats2)
-summary(mixed_mod)
-
+#compute the icc
 vc <- as.data.frame(VarCorr(mixed_mod))  
 sigma2_team  <- vc$vcov[vc$grp == "team"]
 sigma2_resid <- vc$vcov[vc$grp == "Residual"]
@@ -159,7 +152,7 @@ icc <- sigma2_team / (sigma2_team + sigma2_resid)
 icc
 ```
 
-After putting the model together, we were able to compute the ICC. The ICC stands for intraclass coefficient and it measures how strongly observations in the same group resemble each other. Our ICC is 0.1479. This means that about 15% of the leftover variation in wins (after accounting for the defensive stats) is stable differences between teams. The other 85% is within team variation the model doesn't explain.
+After putting the model together, we were able to compute the ICC. The ICC stands for intraclass correlation and it measures how strongly observations in the same group resemble each other. Our ICC is 0.1479. This means that about 15% of the leftover variation in wins (after accounting for the defensive stats) is stable differences between teams. The other 85% is within team variation the model doesn't explain.
 
 **First check: Comparison** — The ICC of about 0.15 means there is some dependence among seasons of the same team. To see if this matters in practice, we compare the beta hats and standard errors of our new mixed model with our original model.
 
@@ -170,16 +163,45 @@ data.frame(lm_est = coef(full_mod), lmer_est = fixef(mixed_mod),
            lmer_se = summary(mixed_mod)$coef[, 2])
 ```
 
-The beta hats and standard errors of the two models are pretty different. Not hugely, but noticably. If our observations were truley independent, we would expect the mixed-model coefficients to be close to our normal model coefficients. To further investigate how helpful our linear mixed effects model could be, we will perform a second check.
+The beta hats and standard errors of the two models are pretty different. Not hugely, but noticeably. If our observations were truly independent, we would expect the mixed-model coefficients to be close to our normal model coefficients. To further investigate how helpful our linear mixed effects model could be, we will perform a second check.
 
-**2nd check** — For our second check we will plot the residuals from our original model grouped by team. If the independence assumption holds, all the boxplots of the residuals for each team will center at about zero.
+**Second check: Residuals** — For our second check we will plot the residuals from our original model grouped by team. If the independence assumption holds, all the boxplots of the residuals for each team will center at about zero.
 
 ```{r}
 nfl_stats2$res <- resid(full_mod)
-boxplot(res ~ team, data = nfl_stats2, las = 2)
+boxplot(res ~ team, data = nfl_stats2, las = 2,
+        main = "Residuals by NFL Team",
+        xlab = "NFL Team",
+        ylab = "Residuals")
 ```
 
 Our plot above is not very encouraging. Many teams median sit well below or above zero. This supports our initial concern for independence. Because of this result, and the difference between the beta hats and standard errors between our normal model and or linear mixed effects model, we have reason to believe our data did have an independence problem. Therefore, we would recommend the linear mixed effects model over the normal model.
+
+Before moving on, we want to check our linear mixed effects models CV-RMSE:
+
+```{r}
+#| output: false
+#| cache: true
+set.seed(231)
+B <- 500
+n <- nrow(nfl_stats2)
+rmse <- function(obs, pred) sqrt(mean((obs - pred)^2))
+cv_mixed <- numeric(B)
+
+set.seed(3932)
+for (b in 1:B) {
+  idx <- sample(n, floor(0.2 * n))
+  tr  <- nfl_stats2[-idx, ]
+  te  <- nfl_stats2[idx, ]
+  
+  fit <- lmer(formula(mixed_mod), data = tr)
+  cv_mixed[b] <- rmse(te$wins, predict(fit, newdata = te, allow.new.levels = TRUE))
+}
+
+mean(cv_mixed)
+```
+
+It turns out our mixed model with an interaction has an lower CV-RMSE (2.318) than our LASSO selected model earlier on (2.453). This is the model we want to base our conclusions on.
 
 ## Verify Assumptions
 
@@ -191,6 +213,6 @@ Before coming to a conclusion, we addressed the LINE assumptions with our final 
 summary(mixed_mod)
 ```
 
-Defensive statistics do help predict wins. Best subsets and LASSO kept the same six predictors, and cross-validation showed this smaller model predicts as well as the full model. Interceptions and passes defended interact, so the value of an interception depends on how many passes a defense breaks up. Because seasons from the same team are related, we recommend the mixed-effects model.
+Defensive statistics do help predict wins. For example, for each 1000 yards allowed by the defense per season, our model predicts an estimated 1.18 fewer wins, holding the other predictors constant. Best subsets and LASSO kept the same six predictors, and cross-validation showed this smaller model predicts as well as the full model. Interceptions and passes defended interact, so the value of an interception depends on how many passes a defense breaks up. Because seasons from the same team are related, we recommend the mixed-effects model.
 
 These results show association, not cause. Teams that lead often face more passes, which gives their defense more chances for sacks and interceptions. Our model also leaves out offense, treats relocated teams as different teams, and mixes 16-game and 17-game seasons.
