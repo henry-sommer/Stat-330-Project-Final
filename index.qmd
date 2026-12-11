@@ -10,7 +10,7 @@ editor: visual
 
 ## Research Question
 
-How well do a team's defensive statistics predict how many games it wins in a season? People often say that "defense wins championships," and this question tests that idea with data. Our audience is football fans and analysts who want to know which defensive stats are most tied to winning.
+How well does a team's defensive statistics predict how many games it wins in a season? People often say that "defense wins championships," and this question tests that idea with data. Our audience is football fans and analysts who want to know which defensive stats are most tied to winning.
 
 ## Packages and Data
 
@@ -26,6 +26,7 @@ library(glmnet)
 library(corrplot)
 library(lme4)
 library(car)
+library(lmtest)
 ```
 
 ```{r}
@@ -55,11 +56,11 @@ nfl_stats <- nfl_combined |>
 nfl_stats <- as.data.frame(nfl_stats)
 ```
 
-Our data cover every NFL team from the 2000 to 2022 regular seasons, about 730 team-seasons. Each row is one team in one season. Wins and yards allowed come from the SCORE Sports Data Repository's NFL team statistics file. Sacks, QB hits, interceptions, passes defended, and forced fumbles come from the nflreadr R package. We joined the two sources by team and season. The response is regular-season wins.
+Our data covers every NFL team from the 2000 to 2022 regular seasons, totaling to about 730 team-seasons. Each row is one team in one season. Wins and yards allowed come from the SCORE Sports Data Repository's NFL team statistics file. Sacks, QB hits, interceptions, passes defended, and forced fumbles come from the nflreadr R package. We combined the two sources by team and season. The response is regular-season wins.
 
 ## Advanced Element One
 
-Our data set "nfl_stats" has many possible predictors. For our first advanced element, we will use selection and shrinkage methods on our baseline model "nfl_full" to determine a few models that fit our data well. We will then use Cross-Validation to compare our models and select the best one.
+Our data set "nfl_stats" has many possible predictors. For our first advanced element, we used selection and shrinkage methods on our baseline model "nfl_full" to determine a few models that fit our data well. We then used Cross-Validation to compare our models and select the best one.
 
 ```{r}
 #| output: false
@@ -87,7 +88,7 @@ coef(cv_fit, s = "lambda.min")
 nfl_lasso <- lm(wins ~ def_fumbles_forced + def_sacks + def_interceptions + def_pass_defended + def_qb_hits + yards_against, data = nfl_stats)
 ```
 
-Now we will use Cross-Validation to test the models that our shrinkage methods have helped select. We will also test the original model with all of the predictors in our data set.
+We also tested Cross-Validation to test the models that our shrinkage methods have helped select. We also tested the original model with all of the predictors in our data set.
 
 ```{r}
 #cross validation
@@ -114,11 +115,11 @@ for (b in 1:B) {
 colMeans(rmse_mat)
 ```
 
-Comparing the three cross-validated RMSEs, we can see that there is a tie between our AIC/BIC suggested model and our model we put together based on LASSO of about 2.453. We will move forward using the LASSO selected model.
+When we compared the three cross-validated RMSEs, there was a tie between our AIC/BIC suggested model and our model we put together based on LASSO of about 2.453. We will move forward using the LASSO selected model.
 
 ## Advanced Element Two - Model Structure
 
-Now that we have determined a model with the predictors that we want to work with, we would like to test if there is an interaction between the predictors. Looking at our predictors, we think that defensive passes and interceptions could interact. We will test if adding an interaction term will improves the model's fit by doing a partial F test. The null, $H_0$, of our test is that the interaction coefficient of interceptions and passes defended is zero. The alternate, $H_A$, is that the coefficient does not equal zero.
+Now that we have determined a model with the predictors that we want to work with, we tested to see if there was an interaction between the predictors. Looking at our predictors, we concluded it would be beneficial to see if defensive passes and interceptions interact. We tested to see if adding the interaction term would improve the model's fit by doing a partial F test. The null, $H_0$, of our test is that the interaction coefficient of interceptions and passes defended is zero. The alternate, $H_A$, is that the coefficient does not equal zero.
 
 ```{r}
 #for our reduced model (our model without interaction coefficients), we will use the model we decided on after doing cross validation.
@@ -128,15 +129,15 @@ full_mod <- lm(wins ~ def_fumbles_forced + def_sacks + def_interceptions * def_p
 anova(reduced_mod, full_mod)
 ```
 
-With an F of 6.391 and a small p-value of 0.02, we can reject the our null hypothesis, $H_0$, and conclude that the coefficient for the interaction between interceptions and passes defended is not equal to zero. This suggestions that the effect of interceptions on wins is slightly different depending on passes defended.
+With an F of 6.391 and a small p-value of 0.02, we rejected the null hypothesis, $H_0$, and concluded that the coefficient for the interaction between interceptions and passes defended was not equal to zero. This suggestions that the effect of interceptions on wins is slightly different depending on passes defended.
 
 ## AI-Supported Extension
 
-Up to this point in our analysis we have relied solely on content taught in Stat 330. Here, we diverge by adding a concept that we learned from AI. In class lectures and assignments, we never ran a test to evaluate if the independence assumption is violated. The observations in our data set include each NFL football team many times—because the data cover NFL seasons 2000-2022. To dive deeper into this problem, AI suggestion we use a **"Linear Mixed-Effects Model."**
+Up to this point in our analysis we have relied solely on content taught in our statistical modeling class. Here, we added a concept that we learned from AI. In class lectures and assignments, we never ran a test to evaluate if the independence assumption is violated. The observations in our data set include each NFL football team many times—because the data cover NFL seasons 2000-2022. To dive deeper into this problem, AI suggestion we use a **"Linear Mixed-Effects Model."**
 
-The Linear Mixed-Effects Model will give a random intercept for each team. These random selections will be taken from a normal distribution. This model will mitigate the risk of non-independence between our observations.
+The Linear Mixed-Effects Model will give a random intercept for each team. These random selections will be taken from a normal distribution. This model will minimize the risk of non-independence between our observations.
 
-First, we will put together the mixed-effects model. After evaluating some of the implications, we will check how relevant this independence concern actually is.
+First, we put together the mixed-effects model. After evaluating some of the implications, we checked how relevant this independence concern actually is.
 
 ```{r}
 nfl_stats2 <- nfl_combined |>
@@ -164,9 +165,9 @@ data.frame(lm_est = coef(full_mod), lmer_est = fixef(mixed_mod),
            lmer_se = summary(mixed_mod)$coef[, 2])
 ```
 
-The beta hats and standard errors of the two models are pretty different. For example, the beta hat for interceptions is about .36 in the normal model and about .31 in the mixed model. If our observations were truly independent, we would expect the mixed-model coefficients both models coefficients to be closer. To further investigate how helpful our linear mixed effects model could be, we will perform a second check.
+The beta hats and standard errors of the two models are pretty different. For example, the beta hat for interceptions is about .36 in the normal model and about .31 in the mixed model. If our observations were truly independent, we would expect the mixed-model coefficients both models coefficients to be closer. To further investigate how helpful our linear mixed effects model could be, we performed a second check.
 
-**Second check: Residuals** — For our second check we will plot the residuals from our original model grouped by team. If the independence assumption holds, all the boxplots of the residuals for each team will center at about zero.
+**Second check: Residuals** — For our second check we plotted the residuals from our original model grouped by team. If the independence assumption holds, all the boxplots of the residuals for each team will center at about zero.
 
 ```{r}
 nfl_stats2$res <- resid(full_mod)
@@ -176,7 +177,7 @@ boxplot(res ~ team, data = nfl_stats2, las = 2,
         ylab = "Residuals")
 ```
 
-Our plot above is not very encouraging. Many teams median sit well below or above zero. This supports our initial concern for independence. Because of this result, and the difference between the beta hats and standard errors between our normal model and or linear mixed effects model, we have reason to believe our data did have an independence problem. Therefore, we would recommend the linear mixed effects model over the normal model.
+Our plot above is not very encouraging. Many team's median residual sit well below or above zero. This supports our initial concern for independence. Because of this result, and the difference between the beta hats and standard errors between our normal model and or linear mixed effects model, we have reason to believe our data did have an independence problem. Therefore, we would recommend the linear mixed effects model over the normal model.
 
 Before moving on, we want to check our linear mixed effects models CV-RMSE:
 

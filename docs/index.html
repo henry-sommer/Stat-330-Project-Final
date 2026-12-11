@@ -214,7 +214,7 @@ window.Quarto = {
 
 <section id="research-question" class="level2">
 <h2 class="anchored" data-anchor-id="research-question">Research Question</h2>
-<p>How well do a team’s defensive statistics predict how many games it wins in a season? People often say that “defense wins championships,” and this question tests that idea with data. Our audience is football fans and analysts who want to know which defensive stats are most tied to winning.</p>
+<p>How well does a team’s defensive statistics predict how many games it wins in a season? People often say that “defense wins championships,” and this question tests that idea with data. Our audience is football fans and analysts who want to know which defensive stats are most tied to winning.</p>
 </section>
 <section id="packages-and-data" class="level2">
 <h2 class="anchored" data-anchor-id="packages-and-data">Packages and Data</h2>
@@ -230,7 +230,8 @@ window.Quarto = {
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(corrplot)</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lme4)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
@@ -261,11 +262,11 @@ window.Quarto = {
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>nfl_stats <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(nfl_stats)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Our data cover every NFL team from the 2000 to 2022 regular seasons, about 730 team-seasons. Each row is one team in one season. Wins and yards allowed come from the SCORE Sports Data Repository’s NFL team statistics file. Sacks, QB hits, interceptions, passes defended, and forced fumbles come from the nflreadr R package. We joined the two sources by team and season. The response is regular-season wins.</p>
+<p>Our data covers every NFL team from the 2000 to 2022 regular seasons, totaling to about 730 team-seasons. Each row is one team in one season. Wins and yards allowed come from the SCORE Sports Data Repository’s NFL team statistics file. Sacks, QB hits, interceptions, passes defended, and forced fumbles come from the nflreadr R package. We combined the two sources by team and season. The response is regular-season wins.</p>
 </section>
 <section id="advanced-element-one" class="level2">
 <h2 class="anchored" data-anchor-id="advanced-element-one">Advanced Element One</h2>
-<p>Our data set “nfl_stats” has many possible predictors. For our first advanced element, we will use selection and shrinkage methods on our baseline model “nfl_full” to determine a few models that fit our data well. We will then use Cross-Validation to compare our models and select the best one.</p>
+<p>Our data set “nfl_stats” has many possible predictors. For our first advanced element, we used selection and shrinkage methods on our baseline model “nfl_full” to determine a few models that fit our data well. We then used Cross-Validation to compare our models and select the best one.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -293,7 +294,7 @@ window.Quarto = {
 <span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>nfl_lasso <span class="ot">&lt;-</span> <span class="fu">lm</span>(wins <span class="sc">~</span> def_fumbles_forced <span class="sc">+</span> def_sacks <span class="sc">+</span> def_interceptions <span class="sc">+</span> def_pass_defended <span class="sc">+</span> def_qb_hits <span class="sc">+</span> yards_against, <span class="at">data =</span> nfl_stats)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Now we will use Cross-Validation to test the models that our shrinkage methods have helped select. We will also test the original model with all of the predictors in our data set.</p>
+<p>We also tested Cross-Validation to test the models that our shrinkage methods have helped select. We also tested the original model with all of the predictors in our data set.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -325,11 +326,11 @@ window.Quarto = {
    2.461596    2.453294    2.453294 </code></pre>
 </div>
 </div>
-<p>Comparing the three cross-validated RMSEs, we can see that there is a tie between our AIC/BIC suggested model and our model we put together based on LASSO of about 2.453. We will move forward using the LASSO selected model.</p>
+<p>When we compared the three cross-validated RMSEs, there was a tie between our AIC/BIC suggested model and our model we put together based on LASSO of about 2.453. We will move forward using the LASSO selected model.</p>
 </section>
 <section id="advanced-element-two---model-structure" class="level2">
 <h2 class="anchored" data-anchor-id="advanced-element-two---model-structure">Advanced Element Two - Model Structure</h2>
-<p>Now that we have determined a model with the predictors that we want to work with, we would like to test if there is an interaction between the predictors. Looking at our predictors, we think that defensive passes and interceptions could interact. We will test if adding an interaction term will improves the model’s fit by doing a partial F test. The null, <span class="math inline">\(H_0\)</span>, of our test is that the interaction coefficient of interceptions and passes defended is zero. The alternate, <span class="math inline">\(H_A\)</span>, is that the coefficient does not equal zero.</p>
+<p>Now that we have determined a model with the predictors that we want to work with, we tested to see if there was an interaction between the predictors. Looking at our predictors, we concluded it would be beneficial to see if defensive passes and interceptions interact. We tested to see if adding the interaction term would improve the model’s fit by doing a partial F test. The null, <span class="math inline">\(H_0\)</span>, of our test is that the interaction coefficient of interceptions and passes defended is zero. The alternate, <span class="math inline">\(H_A\)</span>, is that the coefficient does not equal zero.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -353,13 +354,13 @@ Model 2: wins ~ def_fumbles_forced + def_sacks + def_interceptions * def_pass_de
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
-<p>With an F of 6.391 and a small p-value of 0.02, we can reject the our null hypothesis, <span class="math inline">\(H_0\)</span>, and conclude that the coefficient for the interaction between interceptions and passes defended is not equal to zero. This suggestions that the effect of interceptions on wins is slightly different depending on passes defended.</p>
+<p>With an F of 6.391 and a small p-value of 0.02, we rejected the null hypothesis, <span class="math inline">\(H_0\)</span>, and concluded that the coefficient for the interaction between interceptions and passes defended was not equal to zero. This suggestions that the effect of interceptions on wins is slightly different depending on passes defended.</p>
 </section>
 <section id="ai-supported-extension" class="level2">
 <h2 class="anchored" data-anchor-id="ai-supported-extension">AI-Supported Extension</h2>
-<p>Up to this point in our analysis we have relied solely on content taught in Stat 330. Here, we diverge by adding a concept that we learned from AI. In class lectures and assignments, we never ran a test to evaluate if the independence assumption is violated. The observations in our data set include each NFL football team many times—because the data cover NFL seasons 2000-2022. To dive deeper into this problem, AI suggestion we use a <strong>“Linear Mixed-Effects Model.”</strong></p>
-<p>The Linear Mixed-Effects Model will give a random intercept for each team. These random selections will be taken from a normal distribution. This model will mitigate the risk of non-independence between our observations.</p>
-<p>First, we will put together the mixed-effects model. After evaluating some of the implications, we will check how relevant this independence concern actually is.</p>
+<p>Up to this point in our analysis we have relied solely on content taught in our statistical modeling class. Here, we added a concept that we learned from AI. In class lectures and assignments, we never ran a test to evaluate if the independence assumption is violated. The observations in our data set include each NFL football team many times—because the data cover NFL seasons 2000-2022. To dive deeper into this problem, AI suggestion we use a <strong>“Linear Mixed-Effects Model.”</strong></p>
+<p>The Linear Mixed-Effects Model will give a random intercept for each team. These random selections will be taken from a normal distribution. This model will minimize the risk of non-independence between our observations.</p>
+<p>First, we put together the mixed-effects model. After evaluating some of the implications, we checked how relevant this independence concern actually is.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -411,8 +412,8 @@ yards_against                       0.0001872708
 def_interceptions:def_pass_defended 0.0010038670</code></pre>
 </div>
 </div>
-<p>The beta hats and standard errors of the two models are pretty different. For example, the beta hat for interceptions is about .36 in the normal model and about .31 in the mixed model. If our observations were truly independent, we would expect the mixed-model coefficients both models coefficients to be closer. To further investigate how helpful our linear mixed effects model could be, we will perform a second check.</p>
-<p><strong>Second check: Residuals</strong> — For our second check we will plot the residuals from our original model grouped by team. If the independence assumption holds, all the boxplots of the residuals for each team will center at about zero.</p>
+<p>The beta hats and standard errors of the two models are pretty different. For example, the beta hat for interceptions is about .36 in the normal model and about .31 in the mixed model. If our observations were truly independent, we would expect the mixed-model coefficients both models coefficients to be closer. To further investigate how helpful our linear mixed effects model could be, we performed a second check.</p>
+<p><strong>Second check: Residuals</strong> — For our second check we plotted the residuals from our original model grouped by team. If the independence assumption holds, all the boxplots of the residuals for each team will center at about zero.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -430,7 +431,7 @@ def_interceptions:def_pass_defended 0.0010038670</code></pre>
 </div>
 </div>
 </div>
-<p>Our plot above is not very encouraging. Many teams median sit well below or above zero. This supports our initial concern for independence. Because of this result, and the difference between the beta hats and standard errors between our normal model and or linear mixed effects model, we have reason to believe our data did have an independence problem. Therefore, we would recommend the linear mixed effects model over the normal model.</p>
+<p>Our plot above is not very encouraging. Many team’s median residual sit well below or above zero. This supports our initial concern for independence. Because of this result, and the difference between the beta hats and standard errors between our normal model and or linear mixed effects model, we have reason to believe our data did have an independence problem. Therefore, we would recommend the linear mixed effects model over the normal model.</p>
 <p>Before moving on, we want to check our linear mixed effects models CV-RMSE:</p>
 <div class="cell">
 <details class="code-fold">
