@@ -8,7 +8,7 @@
 
 <meta name="author" content="Henry Sommer, Trevor Aragon, Scott Warner">
 
-<title>Does Defense Win Games – Our STAT 330 Project</title>
+<title>Does Defense Win Games? – Our STAT 330 Project</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -189,7 +189,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Does Defense Win Games</h1>
+<h1 class="title">Does Defense Win Games?</h1>
 </div>
 
 
@@ -510,7 +510,7 @@ df_ntrcp:__  0.639  0.060 -0.052 -0.965 -0.884  0.034 -0.004</code></pre>
 </div>
 </div>
 <p>Defensive statistics do help predict wins. For example, for each 1000 yards allowed by the defense per season, our model predicts an estimated 1.18 fewer wins, holding the other predictors constant. Best subsets and LASSO kept the same six predictors, and cross-validation showed this smaller model predicts as well as the full model. Interceptions and passes defended interact, so the value of an interception depends on how many passes a defense breaks up. Because seasons from the same team are related, we recommend the mixed-effects model.</p>
-<p>These results show association, not cause. Teams that lead often face more passes, which gives their defense more chances for sacks and interceptions. Our model also leaves out offense, treats relocated teams as different teams, and mixes 16-game and 17-game seasons.</p>
+<p>These results show association, not causation. Teams that lead often face more passes, which gives their defense more chances for sacks and interceptions. Our model also leaves out offense, treats relocated teams as different teams, and mixes 16-game and 17-game seasons.</p>
 
 
 </section>

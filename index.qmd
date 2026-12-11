@@ -1,5 +1,5 @@
 ---
-title: "Does Defense Win Games"
+title: "Does Defense Win Games?"
 author: "Henry Sommer, Trevor Aragon, Scott Warner"
 format:
   html:
@@ -217,4 +217,4 @@ summary(mixed_mod)
 
 Defensive statistics do help predict wins. For example, for each 1000 yards allowed by the defense per season, our model predicts an estimated 1.18 fewer wins, holding the other predictors constant. Best subsets and LASSO kept the same six predictors, and cross-validation showed this smaller model predicts as well as the full model. Interceptions and passes defended interact, so the value of an interception depends on how many passes a defense breaks up. Because seasons from the same team are related, we recommend the mixed-effects model.
 
-These results show association, not cause. Teams that lead often face more passes, which gives their defense more chances for sacks and interceptions. Our model also leaves out offense, treats relocated teams as different teams, and mixes 16-game and 17-game seasons.
+These results show association, not causation. Teams that lead often face more passes, which gives their defense more chances for sacks and interceptions. Our model also leaves out offense, treats relocated teams as different teams, and mixes 16-game and 17-game seasons.
