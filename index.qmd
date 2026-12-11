@@ -1,7 +1,10 @@
 ---
 title: "Does Defense Win Games"
-format: html
-authors: "Henry Sommer, Trevor Aragon, Scott Warner"
+author: "Henry Sommer, Trevor Aragon, Scott Warner"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
 editor: visual
 ---
 
@@ -26,6 +29,7 @@ library(car)
 ```
 
 ```{r}
+#| output: false
 #data
 #read in data that includes the wins and losses from online
 nfl_data_original <- read_csv(
@@ -114,13 +118,10 @@ Comparing the three cross-validated RMSEs, we can see that there is a tie betwee
 
 ## Advanced Element Two - Model Structure
 
-Now that we have determined a model with the predictors that we want to work with, we would like to test if there is an interaction between the predictors. Looking at our predictors, we think that defensive passes and interceptions could interact. We will test if adding an interaction term will improves the model's fit by doing a partial F test.
-
-The null, $H_0$, of our test is that the interaction coefficient of interceptions and passes defended is zero. The alternate, $H_A$, is that the coefficient does not equal zero.
+Now that we have determined a model with the predictors that we want to work with, we would like to test if there is an interaction between the predictors. Looking at our predictors, we think that defensive passes and interceptions could interact. We will test if adding an interaction term will improves the model's fit by doing a partial F test. The null, $H_0$, of our test is that the interaction coefficient of interceptions and passes defended is zero. The alternate, $H_A$, is that the coefficient does not equal zero.
 
 ```{r}
 #for our reduced model (our model without interaction coefficients), we will use the model we decided on after doing cross validation.
-
 reduced_mod <- nfl_lasso
 full_mod <- lm(wins ~ def_fumbles_forced + def_sacks + def_interceptions * def_pass_defended + def_qb_hits + yards_against, data = nfl_stats)
 #carry out the test
@@ -163,7 +164,7 @@ data.frame(lm_est = coef(full_mod), lmer_est = fixef(mixed_mod),
            lmer_se = summary(mixed_mod)$coef[, 2])
 ```
 
-The beta hats and standard errors of the two models are pretty different. Not hugely, but noticeably. If our observations were truly independent, we would expect the mixed-model coefficients to be close to our normal model coefficients. To further investigate how helpful our linear mixed effects model could be, we will perform a second check.
+The beta hats and standard errors of the two models are pretty different. For example, the beta hat for interceptions is about .36 in the normal model and about .31 in the mixed model. If our observations were truly independent, we would expect the mixed-model coefficients both models coefficients to be closer. To further investigate how helpful our linear mixed effects model could be, we will perform a second check.
 
 **Second check: Residuals** — For our second check we will plot the residuals from our original model grouped by team. If the independence assumption holds, all the boxplots of the residuals for each team will center at about zero.
 
